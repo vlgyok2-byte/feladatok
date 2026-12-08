@@ -354,7 +354,7 @@
     <div class="title-block">
       <h1>Python Interaktív Kódkiegészítő</h1>
       <div class="school">NAGYBOLDOGASSZONY RÓMAI KATOLIKUS GIMNÁZIUM, ÁLTALÁNOS ISKOLA ÉS ALAPFOKÚ MŰVÉSZETI ISKOLA - 11/B</div>
-      <div class="subtitle">Teljes Tananyag: Python 01 - 09 + Gyakorlás + Feladat 1-8 + prim_e.py + kombinacio.py</div>
+      <div class="subtitle">Teljes Tananyag: Python 01 - 09 + Gyakorlás + Feladat 1-8 + prim_e.py + kombinacio.py + dolgozat_20261208.py</div>
     </div>
   </div>
   <div class="score-box">
@@ -718,10 +718,49 @@ k = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">
 <span class="fn">print</span>(f<span class="str">"{n} alatt a {k} (saját függvénnyel): {kombinacio(n, k)}"</span>)
 <span class="fn">print</span>(f<span class="str">"{n} alatt a {k} (math.factorial): {kombinacio_math(n, k)}"</span>)`,
     interactiveType: "kombinacio"
+  },
+  {
+    id: "dolgozat_20261208.py",
+    title: "Feladat: dolgozat_20261208.py - Napi lépésszámok rögzítése és elemzése",
+    desc: "Egészítsd ki a lista létrehozását (<code>[]</code>), a ciklust (<code>while</code>, <code>break</code>), az elemhozzáadást (<code>append</code>), a hossz lekérdezését (<code>len</code>), az összegzést (<code>+=</code>) és a kerekítést (<code>round</code>)!",
+    template: `nev = <span class="fn">input</span>(<span class="str">"Add meg a neved: "</span>)
+<span class="fn">print</span>(f<span class="str">"Szia, {nev}! Add meg a napi lépésszámokat (kilépés: 0):"</span>)
+lepesek = {{0:[]:60}}
+{{1:while:75}} <span class="kw">True</span>:
+    adat = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Lépésszám: "</span>))
+    <span class="kw">if</span> adat == <span class="num">0</span>:
+        {{2:break:75}}
+    <span class="kw">elif</span> adat < <span class="num">0</span>:
+        <span class="fn">print</span>(<span class="str">"Hiba: a lépésszám nem lehet negatív!"</span>)
+    <span class="kw">else</span>:
+        lepesek.{{3:append:85}}(adat)
+
+<span class="fn">print</span>(<span class="str">"\n--- Összegzés ---"</span>)
+<span class="kw">if</span> {{4:len:60}}(lepesek) == <span class="num">0</span>:
+    <span class="fn">print</span>(<span class="str">"Nem adtál meg érvényes lépésszámot."</span>)
+<span class="kw">else</span>:
+    osszes = <span class="num">0</span>
+    cel_napok = <span class="num">0</span>
+    legtobb = lepesek[<span class="num">0</span>]
+
+    <span class="kw">for</span> lepes <span class="kw">in</span> lepesek:
+        osszes {{5:+=:55}} lepes
+        <span class="kw">if</span> lepes >= <span class="num">8000</span>:
+            cel_napok += <span class="num">1</span>
+        <span class="kw">if</span> lepes > legtobb:
+            legtobb = lepes
+
+    atlag = {{6:round:75}}(osszes / <span class="fn">len</span>(lepesek), <span class="num">1</span>)
+ 
+    <span class="fn">print</span>(f<span class="str">"Rögzített napok száma: {len(lepesek)}"</span>)
+    <span class="fn">print</span>(f<span class="str">"Összes lépés: {osszes}"</span>)
+    <span class="fn">print</span>(f<span class="str">"Napi átlag: {atlag} lépés"</span>)
+    <span class="fn">print</span>(f<span class="str">"Cél (8000+ lépés) teljesítve: {cel_napok} napon"</span>)`,
+    interactiveType: "dolgozat_20261208"
   }
 ];
 
-let currentTab = 12;
+let currentTab = 13;
 const userInputs = {};
 const completedTabs = new Set();
 
@@ -859,6 +898,8 @@ function runCode() {
     startPython08Simulator();
   } else if (lesson.interactiveType === "kombinacio") {
     startKombinacioSimulator();
+  } else if (lesson.interactiveType === "dolgozat_20261208") {
+    startDolgozatSimulator();
   } else {
     term.innerHTML = `<span class="term-cmd">$ python ${lesson.id}</span><span class="term-ok">${lesson.output}</span>`;
   }
@@ -1063,6 +1104,55 @@ function startKombinacioSimulator() {
       appendTerminalLine(`${n} alatt a ${k} (math.factorial): ${eredmeny}`);
     }, "number", "pl. 2");
   }, "number", "pl. 5");
+}
+
+
+function startDolgozatSimulator() {
+  const term = document.getElementById("terminal-body");
+  term.innerHTML = `<span class="term-cmd">$ python dolgozat_20261208.py</span>`;
+  appendTerminalPrompt("Add meg a neved: ", (nev) => {
+    appendTerminalLine(`Szia, ${nev}! Add meg a napi lépésszámokat (kilépés: 0):`);
+    const lepesek = [];
+
+    function askStep() {
+      appendTerminalPrompt("Lépésszám: ", (adatRaw) => {
+        const adat = parseInt(adatRaw, 10);
+        if (isNaN(adat) || String(adat) !== adatRaw) {
+          appendTerminalLine("ValueError: invalid literal for int() with base 10: '" + adatRaw + "'", "term-err");
+          return;
+        }
+        if (adat === 0) {
+          appendTerminalLine(" ");
+          appendTerminalLine("--- Összegzés ---");
+          if (lepesek.length === 0) {
+            appendTerminalLine("Nem adtál meg érvényes lépésszámot.");
+          } else {
+            let osszes = 0;
+            let cel_napok = 0;
+            let legtobb = lepesek[0];
+            for (const lepes of lepesek) {
+              osszes += lepes;
+              if (lepes >= 8000) cel_napok++;
+              if (lepes > legtobb) legtobb = lepes;
+            }
+            const atlag = (Math.round((osszes / lepesek.length) * 10) / 10).toFixed(1);
+            appendTerminalLine(`Rögzített napok száma: ${lepesek.length}`);
+            appendTerminalLine(`Összes lépés: ${osszes}`);
+            appendTerminalLine(`Napi átlag: ${atlag} lépés`);
+            appendTerminalLine(`Cél (8000+ lépés) teljesítve: ${cel_napok} napon`);
+          }
+        } else if (adat < 0) {
+          appendTerminalLine("Hiba: a lépésszám nem lehet negatív!", "term-warn");
+          askStep();
+        } else {
+          lepesek.push(adat);
+          askStep();
+        }
+      }, "number", "pl. 8500 (0 = vége)");
+    }
+
+    askStep();
+  }, "text", "pl. Anna");
 }
 
 function showSolution() {
